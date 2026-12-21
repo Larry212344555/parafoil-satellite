@@ -15,7 +15,7 @@ Arduino firmware for an ESP32 that steers a parafoil toward a GPS waypoint. It e
 | u-blox GNSS | SparkFun u-blox GNSS Arduino Library | `SparkFun_u-blox_GNSS_Arduino_Library.h` |
 | BNO085 IMU | Adafruit BNO08x | `Adafruit_BNO08x.h` |
 | BMP388 barometer | Adafruit BMP3XX Library | `Adafruit_BMP3XX.h` |
-| Serial brake servo | SCServo with `SMS_STS` support | `SCServo.h` |
+| STS3215 Servo | SCServo with `SMS_STS` support | `SCServo.h` |
 
 ## Configured connections
 
@@ -26,7 +26,7 @@ GPIO numbers and UART directions are from the ESP32's perspective. Check them ag
 | GNSS | Serial2 | RX 33, TX 32. Tries 38400 baud first, then 9600. |
 | IMU | SPI | Board default SPI bus, CS 27, interrupt 26, reset 25 |
 | Barometer | I²C | SDA 21, SCL 22, address `0x77` |
-| Brake servo | Serial1 | RX 16, TX 17, 1000000 baud, servo ID 1 |
+| Servo | Serial1 | RX 16, TX 17, 1000000 baud, servo ID 1 |
 
 ## How guidance works
 
