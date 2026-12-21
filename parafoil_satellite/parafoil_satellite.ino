@@ -12,9 +12,9 @@ BrakeServo servo;
 Navigation nav(sensor, Config::TARGET_LAT, Config::TARGET_LONG, Config::TARGET_ALT);
 Control    control(nav, servo);
 
-uint32_t last_PID_ms     = 0;
+uint32_t last_PID_ms = 0;
 uint32_t time_dropped_ms = 0;
-bool     has_dropped     = false;
+bool     has_dropped = false;
 bool     canopy_deployed = false;
 
 void setup() {
@@ -47,7 +47,7 @@ void loop() {
   uint32_t current_ms = millis();
 
   if (!has_dropped && nav.isFalling()) {
-    has_dropped     = true;
+    has_dropped = true;
     time_dropped_ms = current_ms;
     sensor.latch_drop_reference();
     if (Config::DEBUG) {
@@ -56,14 +56,14 @@ void loop() {
   } else if (has_dropped && !canopy_deployed &&
              (current_ms - time_dropped_ms >= Config::DEPLOYMENT_DELAY_MS)) {
     canopy_deployed = true;
-    last_PID_ms     = current_ms;
+    last_PID_ms = current_ms;
     if (Config::DEBUG) {
       Serial.println("[Flight] Canopy open! Guided flight active.");
     }
   }
 
   if (canopy_deployed && (current_ms - last_PID_ms >= Config::PID_PERIOD_MS)) {
-    float dt_s  = (current_ms - last_PID_ms) / 1000.0f;
+    float dt_s = (current_ms - last_PID_ms) / 1000.0f;
     last_PID_ms = current_ms;
 
     if (dt_s > 0.1f) dt_s = 0.1f;

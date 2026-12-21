@@ -9,48 +9,48 @@
 #include "Config.hpp"
 
 struct EulerAngles {
-  float yaw   = 0.0f;
+  float yaw = 0.0f;
   float pitch = 0.0f;
-  float roll  = 0.0f;
+  float roll = 0.0f;
 };
 
 struct Sensors {
   // BMP388
   Adafruit_BMP3XX bmp;
-  bool     baro_ok            = false;
-  uint8_t  baro_fail_count    = 0;
-  uint32_t last_baro_ms       = 0;
+  bool     baro_ok = false;
+  uint8_t  baro_fail_count = 0;
+  uint32_t last_baro_ms = 0;
   float    ground_pressure_pa = 101325.0f;
-  float    drop_pressure_pa   = 101325.0f;
-  bool     drop_latched       = false;
-  float    pressure_pa        = 0.0f;
-  float    temperature_c      = 0.0f;
-  float    alt_agl_m          = 0.0f;
-  float    alt_from_drop_m    = 0.0f;
+  float    drop_pressure_pa = 101325.0f;
+  bool     drop_latched = false;
+  float    pressure_pa = 0.0f;
+  float    temperature_c = 0.0f;
+  float    alt_agl_m = 0.0f;
+  float    alt_from_drop_m = 0.0f;
   float    vertical_speed_mps = 0.0f;
 
   // BNO085
   Adafruit_BNO08x   imu{Config::IMU_RESET};
   sh2_SensorValue_t sensorValue;
   EulerAngles       euler;
-  bool     imu_on             = false;
-  bool     imu_data           = false;
-  bool     imu_err_printed    = false;
-  uint32_t last_imu_ms        = 0;
-  float    current_yaw        = 0.0f;
-  float    current_yaw_rate   = 0.0f;
-  int      accuracy           = 0;
+  bool     imu_on = false;
+  bool     imu_data = false;
+  bool     imu_err_printed = false;
+  uint32_t last_imu_ms = 0;
+  float    current_yaw = 0.0f;
+  float    current_yaw_rate = 0.0f;
+  int      accuracy = 0;
 
   // GPS
   SFE_UBLOX_GNSS gps;
-  bool     gps_connected      = false;
-  bool     gps_signal         = false;
-  bool     gps_good           = false;
-  uint32_t last_gps_signal    = 0;
-  double   current_lat        = 0.0;
-  double   current_long       = 0.0;
-  float    current_speed      = 0.0f;
-  float    current_gps        = 0.0f;
+  bool     gps_connected = false;
+  bool     gps_signal = false;
+  bool     gps_good = false;
+  uint32_t last_gps_signal = 0;
+  double   current_lat = 0.0;
+  double   current_long = 0.0;
+  float    current_speed = 0.0f;
+  float    current_gps = 0.0f;
 
   void init_gps(HardwareSerial &port) {
     if (Config::DEBUG) {
@@ -93,11 +93,11 @@ struct Sensors {
 
       if (valid_fix) {
         last_gps_signal = millis();
-        gps_signal      = true;
-        current_long    = gps.getLongitude() * 1e-7;
-        current_lat     = gps.getLatitude()  * 1e-7;
-        current_speed   = gps.getGroundSpeed() / 1000.0f;
-        current_gps     = gps.getHeading() * 1e-5f;
+        gps_signal = true;
+        current_long = gps.getLongitude() * 1e-7;
+        current_lat = gps.getLatitude()  * 1e-7;
+        current_speed = gps.getGroundSpeed() / 1000.0f;
+        current_gps = gps.getHeading() * 1e-5f;
       } else {
         gps_signal = false;
       }
@@ -126,8 +126,8 @@ struct Sensors {
 
   void enableIMU() {
     bool gyro_ok = imu.enableReport(SH2_GYROSCOPE_CALIBRATED, Config::IMU_PERIOD_US);
-    bool rv_ok   = imu.enableReport(SH2_GAME_ROTATION_VECTOR, Config::IMU_PERIOD_US);
-    imu_data     = gyro_ok && rv_ok;
+    bool rv_ok = imu.enableReport(SH2_GAME_ROTATION_VECTOR, Config::IMU_PERIOD_US);
+    imu_data = gyro_ok && rv_ok;
     if (imu_data) {
       imu_err_printed = false;
     }
@@ -143,14 +143,14 @@ struct Sensors {
     float sinp = -2.0f * (qi * qk - qj * qr) / (sqi + sqj + sqk + sqr);
     sinp = constrain(sinp, -1.0f, 1.0f);
 
-    ypr->yaw   = atan2f(2.0f * (qi * qj + qk * qr), (sqi - sqj - sqk + sqr));
+    ypr->yaw = atan2f(2.0f * (qi * qj + qk * qr), (sqi - sqj - sqk + sqr));
     ypr->pitch = asinf(sinp);
-    ypr->roll  = atan2f(2.0f * (qj * qk + qi * qr), (-sqi - sqj + sqk + sqr));
+    ypr->roll = atan2f(2.0f * (qj * qk + qi * qr), (-sqi - sqj + sqk + sqr));
 
     if (degrees) {
-      ypr->yaw   *= RAD_TO_DEG;
+      ypr->yaw *= RAD_TO_DEG;
       ypr->pitch *= RAD_TO_DEG;
-      ypr->roll  *= RAD_TO_DEG;
+      ypr->roll *= RAD_TO_DEG;
     }
   }
 
@@ -172,7 +172,7 @@ struct Sensors {
             const auto &rv = sensorValue.un.gameRotationVector;
             quaternionToEuler(rv.real, rv.i, rv.j, rv.k, &euler, true);
             current_yaw = Config::IMU_YAW_SIGN * euler.yaw;
-            accuracy    = sensorValue.status;
+            accuracy = sensorValue.status;
             break;
           }
           case SH2_GYROSCOPE_CALIBRATED: {
@@ -226,14 +226,14 @@ struct Sensors {
 
     if (valid_samples >= 20) {
       ground_pressure_pa = (float)(sum_pa / valid_samples);
-      drop_pressure_pa   = ground_pressure_pa;
-      pressure_pa        = ground_pressure_pa;
-      alt_agl_m          = 0.0f;
-      alt_from_drop_m    = 0.0f;
+      drop_pressure_pa = ground_pressure_pa;
+      pressure_pa = ground_pressure_pa;
+      alt_agl_m = 0.0f;
+      alt_from_drop_m = 0.0f;
       vertical_speed_mps = 0.0f;
-      baro_ok            = true;
-      baro_fail_count    = 0;
-      last_baro_ms       = millis();
+      baro_ok = true;
+      baro_fail_count = 0;
+      last_baro_ms = millis();
 
       if (Config::DEBUG) {
         Serial.printf("[BMP388] Ready. Ground baseline: %.2f Pa\n", ground_pressure_pa);
@@ -249,8 +249,8 @@ struct Sensors {
   void latch_drop_reference() {
     if (baro_ok && pressure_pa >= Config::BARO_MIN_PA && pressure_pa <= Config::BARO_MAX_PA) {
       drop_pressure_pa = pressure_pa;
-      drop_latched     = true;
-      alt_from_drop_m  = 0.0f;
+      drop_latched = true;
+      alt_from_drop_m = 0.0f;
     }
   }
 
@@ -258,7 +258,7 @@ struct Sensors {
     uint32_t now = millis();
     if (now - last_baro_ms < Config::BARO_PERIOD_MS) return;
 
-    float dt_s   = (now - last_baro_ms) / 1000.0f;
+    float dt_s = (now - last_baro_ms) / 1000.0f;
     last_baro_ms = now;
 
     if (!bmp.performReading()) {
@@ -274,17 +274,17 @@ struct Sensors {
     }
 
     baro_fail_count = 0;
-    baro_ok         = true;
-    pressure_pa     = raw_pa;
-    temperature_c   = bmp.temperature;
+    baro_ok = true;
+    pressure_pa = raw_pa;
+    temperature_c = bmp.temperature;
 
     float raw_alt_agl = pressure_to_rel_alt_m(pressure_pa, ground_pressure_pa);
-    float prev_alt    = alt_agl_m;
-    alt_agl_m        += Config::BARO_ALT_ALPHA * (raw_alt_agl - alt_agl_m);
+    float prev_alt = alt_agl_m;
+    alt_agl_m += Config::BARO_ALT_ALPHA * (raw_alt_agl - alt_agl_m);
 
     if (drop_latched) {
       float raw_drop_alt = pressure_to_rel_alt_m(pressure_pa, drop_pressure_pa);
-      alt_from_drop_m   += Config::BARO_ALT_ALPHA * (raw_drop_alt - alt_from_drop_m);
+      alt_from_drop_m += Config::BARO_ALT_ALPHA * (raw_drop_alt - alt_from_drop_m);
     }
 
     if (dt_s > 0.005f) {

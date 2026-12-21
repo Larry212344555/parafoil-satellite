@@ -9,13 +9,13 @@ struct Control {
   Navigation &nav;
   BrakeServo &servo;
 
-  float max_u          =  1.0f;
-  float min_u          = -1.0f;
-  float old_output     =  0.0f;
+  float max_u = 1.0f;
+  float min_u = -1.0f;
+  float old_output = 0.0f;
 
-  float error          =  0.0f;
-  float integral_error =  0.0f;
-  float yaw_rate       =  0.0f;
+  float error = 0.0f;
+  float integral_error = 0.0f;
+  float yaw_rate = 0.0f;
 
   Control(Navigation &n, BrakeServo &s) : nav(n), servo(s) {}
 
@@ -56,7 +56,7 @@ struct Control {
       corrected_output = 0.0f;
     } else {
       float denom = 1.0f - Config::STEERING_DEADBAND;
-      float norm  = (denom > 0.01f)
+      float norm = (denom > 0.01f)
                         ? (fabsf(new_output) - Config::STEERING_DEADBAND) / denom
                         : fabsf(new_output);
       float corrected_magnitude = Config::SLACK + (1.0f - Config::SLACK) * norm;
@@ -97,7 +97,7 @@ struct Control {
     }
 
     if (nav.checkIfSpiralDeath()) {
-      output     = 0.0f;
+      output = 0.0f;
       old_output = 0.0f;
       reset_integral();
     } else if (!nav.isNavValid()) {
